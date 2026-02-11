@@ -113,15 +113,16 @@ function getChartLayout() {
   return {
     compact,
     phone,
-    legendTop: compact ? 4 : 10,
-    legendFont: phone ? 10 : compact ? 11 : 12,
-    axisFont: phone ? 10 : 11,
-    xRotate: phone ? 44 : compact ? 34 : 30,
+    legendTop: compact ? 2 : 10,
+    legendFont: phone ? 9 : compact ? 11 : 12,
+    axisFont: phone ? 9 : 11,
+    xRotate: phone ? 32 : compact ? 30 : 26,
+    ySplitNumber: phone ? 4 : 6,
     grid: {
-      left: phone ? 46 : compact ? 55 : 70,
+      left: phone ? 52 : compact ? 58 : 70,
       right: phone ? 20 : compact ? 36 : 70,
-      top: phone ? 58 : 56,
-      bottom: phone ? 58 : 55,
+      top: phone ? 50 : 56,
+      bottom: phone ? 52 : 55,
     },
   };
 }
@@ -202,20 +203,44 @@ function initBudgetChart(data, sourceMap) {
       legend: {
         top: layout.legendTop,
         type: "scroll",
+        left: 6,
+        right: 6,
+        itemWidth: layout.phone ? 9 : 12,
+        itemHeight: layout.phone ? 6 : 8,
+        pageIconSize: layout.phone ? 8 : 10,
         textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        formatter: (name) => {
+          if (!layout.phone) return name;
+          if (name === "Budget Estimate") return "BE";
+          if (name === "Actual Expenditure") return "Actual";
+          return name;
+        },
         data: ["Budget Estimate", "Actual Expenditure"],
       },
-      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      grid: {
+        left: layout.grid.left,
+        right: layout.grid.right,
+        top: layout.grid.top,
+        bottom: layout.grid.bottom,
+        containLabel: true,
+      },
       xAxis: {
         type: "category",
         data: filtered.map((d) => d.fy),
         axisLine: { lineStyle: { color: theme.grid } },
         axisTick: { lineStyle: { color: theme.grid } },
-        axisLabel: { interval: 0, rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+        axisLabel: {
+          interval: 0,
+          rotate: layout.xRotate,
+          hideOverlap: true,
+          color: theme.muted,
+          fontSize: layout.axisFont,
+        },
       },
       yAxis: {
         type: "value",
         name: layout.phone ? "" : "₹ Crore",
+        splitNumber: layout.ySplitNumber,
         nameTextStyle: { color: theme.muted },
         splitLine: { lineStyle: { color: theme.grid } },
         axisLine: { lineStyle: { color: theme.grid } },
@@ -284,21 +309,39 @@ function initSafetyChart(data, sourceMap) {
       legend: {
         top: layout.legendTop,
         type: "scroll",
+        left: 6,
+        right: 6,
+        itemWidth: layout.phone ? 9 : 12,
+        itemHeight: layout.phone ? 6 : 8,
+        pageIconSize: layout.phone ? 8 : 10,
         textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        formatter: (name) => {
+          if (!layout.phone) return name;
+          if (name === "Guarantee Days") return "Days";
+          if (name === "VB-G RAM G") return "VB-G";
+          return name;
+        },
         data: ["MGNREGA", "VB-G RAM G", "Guarantee Days"],
       },
-      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      grid: {
+        left: layout.grid.left,
+        right: layout.grid.right,
+        top: layout.grid.top,
+        bottom: layout.grid.bottom,
+        containLabel: true,
+      },
       xAxis: {
         type: "category",
         data: data.safety.map((d) => d.fy),
         axisLine: { lineStyle: { color: theme.grid } },
         axisTick: { lineStyle: { color: theme.grid } },
-        axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+        axisLabel: { rotate: layout.xRotate, hideOverlap: true, color: theme.muted, fontSize: layout.axisFont },
       },
       yAxis: [
         {
           type: "value",
           name: layout.phone ? "" : "₹ Crore",
+          splitNumber: layout.ySplitNumber,
           nameTextStyle: { color: theme.muted },
           splitLine: { lineStyle: { color: theme.grid } },
           axisLine: { lineStyle: { color: theme.grid } },
@@ -309,6 +352,7 @@ function initSafetyChart(data, sourceMap) {
           name: layout.phone ? "" : "Days",
           min: 90,
           max: 130,
+          splitNumber: layout.ySplitNumber,
           splitLine: { show: false },
           axisLine: { lineStyle: { color: theme.grid } },
           axisLabel: { color: theme.muted, fontSize: layout.axisFont },
@@ -384,21 +428,34 @@ function initCreditChart(data, sourceMap) {
         legend: {
           top: layout.legendTop,
           type: "scroll",
+          left: 6,
+          right: 6,
+          itemWidth: layout.phone ? 9 : 12,
+          itemHeight: layout.phone ? 6 : 8,
+          pageIconSize: layout.phone ? 8 : 10,
           textStyle: { color: theme.muted, fontSize: layout.legendFont },
+          formatter: (name) => (layout.phone && name === "Foodgrain" ? "Grain" : name),
           data: ["Credit", "Foodgrain"],
         },
-        grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+        grid: {
+          left: layout.grid.left,
+          right: layout.grid.right,
+          top: layout.grid.top,
+          bottom: layout.grid.bottom,
+          containLabel: true,
+        },
         xAxis: {
           type: "category",
           data: data.credit.map((d) => d.year),
           axisLine: { lineStyle: { color: theme.grid } },
           axisTick: { lineStyle: { color: theme.grid } },
-          axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+          axisLabel: { rotate: layout.xRotate, hideOverlap: true, color: theme.muted, fontSize: layout.axisFont },
         },
         yAxis: [
           {
             type: "value",
             name: layout.phone ? "" : "Credit (₹ lakh Cr)",
+            splitNumber: layout.ySplitNumber,
             nameTextStyle: { color: theme.muted },
             splitLine: { lineStyle: { color: theme.grid } },
             axisLine: { lineStyle: { color: theme.grid } },
@@ -407,6 +464,7 @@ function initCreditChart(data, sourceMap) {
           {
             type: "value",
             name: layout.phone ? "" : "Foodgrain (MT)",
+            splitNumber: layout.ySplitNumber,
             splitLine: { show: false },
             axisLine: { lineStyle: { color: theme.grid } },
             axisLabel: { color: theme.muted, fontSize: layout.axisFont },
@@ -440,21 +498,39 @@ function initCreditChart(data, sourceMap) {
       legend: {
         top: layout.legendTop,
         type: "scroll",
+        left: 6,
+        right: 6,
+        itemWidth: layout.phone ? 9 : 12,
+        itemHeight: layout.phone ? 6 : 8,
+        pageIconSize: layout.phone ? 8 : 10,
         textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        formatter: (name) => {
+          if (!layout.phone) return name;
+          if (name === "Credit per MT") return "Credit/MT";
+          if (name === "Foodgrain") return "Grain";
+          return name;
+        },
         data: ["Credit per MT", "Foodgrain"],
       },
-      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      grid: {
+        left: layout.grid.left,
+        right: layout.grid.right,
+        top: layout.grid.top,
+        bottom: layout.grid.bottom,
+        containLabel: true,
+      },
       xAxis: {
         type: "category",
         data: data.credit.map((d) => d.year),
         axisLine: { lineStyle: { color: theme.grid } },
         axisTick: { lineStyle: { color: theme.grid } },
-        axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+        axisLabel: { rotate: layout.xRotate, hideOverlap: true, color: theme.muted, fontSize: layout.axisFont },
       },
       yAxis: [
         {
           type: "value",
           name: layout.phone ? "" : "Credit/MT (₹ lakh)",
+          splitNumber: layout.ySplitNumber,
           nameTextStyle: { color: theme.muted },
           splitLine: { lineStyle: { color: theme.grid } },
           axisLine: { lineStyle: { color: theme.grid } },
@@ -463,6 +539,7 @@ function initCreditChart(data, sourceMap) {
         {
           type: "value",
           name: layout.phone ? "" : "Foodgrain (MT)",
+          splitNumber: layout.ySplitNumber,
           splitLine: { show: false },
           axisLine: { lineStyle: { color: theme.grid } },
           axisLabel: { color: theme.muted, fontSize: layout.axisFont },
@@ -526,21 +603,40 @@ function initProductionChart(data, sourceMap) {
       legend: {
         top: layout.legendTop,
         type: "scroll",
+        left: 6,
+        right: 6,
+        itemWidth: layout.phone ? 9 : 12,
+        itemHeight: layout.phone ? 6 : 8,
+        pageIconSize: layout.phone ? 8 : 10,
         textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        formatter: (name) => {
+          if (!layout.phone) return name;
+          if (name === "Agri GVA Growth") return "GVA %";
+          if (name === "Horticulture") return "Horti";
+          if (name === "Foodgrain") return "Grain";
+          return name;
+        },
         data: ["Foodgrain", "Horticulture", "Agri GVA Growth"],
       },
-      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      grid: {
+        left: layout.grid.left,
+        right: layout.grid.right,
+        top: layout.grid.top,
+        bottom: layout.grid.bottom,
+        containLabel: true,
+      },
       xAxis: {
         type: "category",
         data: data.production.map((d) => d.year),
         axisLine: { lineStyle: { color: theme.grid } },
         axisTick: { lineStyle: { color: theme.grid } },
-        axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+        axisLabel: { rotate: layout.xRotate, hideOverlap: true, color: theme.muted, fontSize: layout.axisFont },
       },
       yAxis: [
         {
           type: "value",
           name: layout.phone ? "" : "Production (MT)",
+          splitNumber: layout.ySplitNumber,
           nameTextStyle: { color: theme.muted },
           splitLine: { lineStyle: { color: theme.grid } },
           axisLine: { lineStyle: { color: theme.grid } },
@@ -549,6 +645,7 @@ function initProductionChart(data, sourceMap) {
         {
           type: "value",
           name: layout.phone ? "" : "GVA Growth %",
+          splitNumber: layout.ySplitNumber,
           splitLine: { show: false },
           axisLine: { lineStyle: { color: theme.grid } },
           axisLabel: { color: theme.muted, fontSize: layout.axisFont },
