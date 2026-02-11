@@ -2,6 +2,9 @@
 
 Interactive, infographic-style blog page that summarizes verified findings from an agri-rural budget survey.
 
+## Live webpage
+`https://druvith.github.io/india-agri-budget-infographic/`
+
 ## What this contains
 - `index.html`: main infographic/blog page
 - `assets/`: styles and interactive chart logic
