@@ -1,0 +1,21 @@
+claim_id,theme,metric,period,value,unit,source_ids,confidence,status,notes
+C001,Public spending,DAFW budget estimate,2019-20,138564,crore,8,high,verified,Corrected value after resolving internal mismatch in report tables.
+C002,Public spending,DAFW actual expenditure,2019-20,105000,crore,8,medium,verified,Marked as report value pending full CAG reconciliation.
+C003,Public spending,DAFW budget estimate,2023-24,125036,crore,12,high,verified,
+C004,Public spending,DAFW actual expenditure,2023-24,108356,crore,12,medium,verified,Report labels as actual; verify final accounts before policy use.
+C005,Rural safety net,MGNREGA revised estimate,2020-21,111500,crore,13,high,verified,COVID shock year.
+C006,Rural safety net,MGNREGA revised estimate,2021-22,98000,crore,13,high,verified,
+C007,Rural safety net,MGNREGA revised estimate,2023-24,86000,crore,13,high,verified,
+C008,Rural safety net,VB-G RAM G budget estimate,2026-27,95692,crore,16;53;77,medium,verified,New mission allocation cross-cited in report.
+C009,Rural safety net,MGNREGA budget estimate,2026-27,30000,crore,53;77,medium,verified,Transitional year alongside VB-G RAM G.
+C010,Rural safety net,Combined safety-net allocation,2026-27,125692,crore,53;77,medium,verified,MGNREGA + VB-G RAM G.
+C011,Institutional credit,Agriculture credit disbursement,2023-24,25.48,lakh crore,17,high,verified,
+C012,Institutional credit,Agriculture credit disbursement,2024-25,29.00,lakh crore,17,medium,verified,Provisional estimate as used in report chart.
+C013,Production,Foodgrain production,2024-25,357.73,MT,31;59,medium,verified,
+C014,Production,Horticulture production,2024-25,367.72,MT,31;59,medium,verified,Used to show horticulture overtaking foodgrains.
+C015,Growth,Real agriculture GVA growth,2024-25,10.4,percent,61,high,verified,
+C016,Policy,KCC loan limit,2026-27,5,lakh rupees,21,high,verified,Increased from 3 lakh to 5 lakh.
+C017,Infrastructure,AIF sanctioned amount,since Jul-2020,80224.15,crore,26,high,verified,
+C018,Infrastructure,AIF projects sanctioned,since Jul-2020,150000,projects,26,high,verified,
+C019,Transfers,PM-KISAN annual payout,current,6000,rupees per beneficiary,5;55,medium,verified,No hike noted in budget discussions.
+C020,Macro demand,Real PFCE growth estimate,FY26,7.0,percent,56,medium,verified,Attributed to Economic Survey summary in report.

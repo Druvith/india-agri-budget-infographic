@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>India Agri-Rural Budget Pulse (2014-2027)</title>
+    <meta
+      name="description"
+      content="Interactive infographic-style summary of corrected and verified findings from the agri-rural budget survey."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  </head>
+  <body>
+    <div class="grain"></div>
+    <header class="hero">
+      <p class="eyebrow">Corrected Survey Digest</p>
+      <h1>India's Agri-Rural Budget Pulse</h1>
+      <p class="subtitle">
+        A verified, chart-first summary from FY 2014-15 to FY 2026-27.
+      </p>
+      <div class="meta-strip">
+        <span>Only verified claims are displayed</span>
+        <span>Sources checked: <strong id="source-count">0</strong></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpi-grid" id="kpis">
+        <article class="kpi-card">
+          <p class="kpi-label">Foodgrain (2024-25)</p>
+          <p class="kpi-value" id="kpi-foodgrain">-</p>
+          <p class="kpi-foot">MT</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Horticulture (2024-25)</p>
+          <p class="kpi-value" id="kpi-horti">-</p>
+          <p class="kpi-foot">MT</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Safety-Net Envelope (2026-27)</p>
+          <p class="kpi-value" id="kpi-safetynet">-</p>
+          <p class="kpi-foot">crore</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Credit Disbursement (2023-24)</p>
+          <p class="kpi-value" id="kpi-credit">-</p>
+          <p class="kpi-foot">lakh crore</p>
+        </article>
+      </section>
+
+      <section class="story-block">
+        <div class="story-head">
+          <h2>1) Spending Reality: BE vs Actual (DA&FW)</h2>
+        </div>
+        <p>
+          This chart compares DA&FW budget estimates vs actual expenditure; FY 2019-20 BE is treated as ₹1,38,564 crore per the verified source set.
+        </p>
+        <div id="chart-budget" class="chart"></div>
+      </section>
+
+      <section class="story-block">
+        <div class="story-head">
+          <h2>2) Rural Safety Net Transition</h2>
+        </div>
+        <p>
+          MGNREGA remains visible through FY 2025-26; FY 2026-27 introduces a split allocation with VB-G RAM G.
+        </p>
+        <div id="chart-safety" class="chart"></div>
+      </section>
+
+      <section class="story-block">
+        <div class="story-head">
+          <h2>3) Credit Flow and Output Throughput</h2>
+          <div class="button-row" role="group" aria-label="Credit chart mode">
+            <button class="mode-btn active" data-mode="absolute">Absolute</button>
+            <button class="mode-btn" data-mode="intensity">Credit Intensity</button>
+          </div>
+        </div>
+        <p>
+          Trend overlay to inspect whether rising institutional credit corresponds with output growth.
+        </p>
+        <div id="chart-credit" class="chart"></div>
+      </section>
+
+      <section class="story-block">
+        <div class="story-head">
+          <h2>4) Production Mix Shift</h2>
+        </div>
+        <p>
+          Snapshot comparison of foodgrain vs horticulture along with agriculture GVA growth.
+        </p>
+        <div id="chart-production" class="chart"></div>
+      </section>
+
+      <section class="story-block findings">
+        <div class="story-head">
+          <h2>Verified Findings</h2>
+        </div>
+        <div id="findings-grid" class="findings-grid"></div>
+      </section>
+
+      <section class="story-block">
+        <div class="story-head">
+          <h2>Sources Registry</h2>
+        </div>
+        <div class="table-wrap">
+          <table id="sources-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+issue_id,claim_or_field,reported_value,correct_or_action,reason,status
+E001,DAFW BE 2019-20 in Table 1,130485,138564,Conflicts with report Table 6 and PRS DFG reference,corrected
+E002,Table 6 source attribution,Source #1,Use agriculture DFG sources (e.g. #8/#9/#12),Source #1 is Rural Development DFG not DAFW,reassigned
+E003,Section 3.1 combined outlay value,435779,Needs explicit scope recomputation,Figure not reconcilable with Table 4 row set,pending
+E004,Citation #48 URL format,PressReleseDetail PRID=2219907,Use stable PressReleasePage URL,Malformed/unstable citation endpoint,corrected
+E005,USDA historical link availability (#7),unreachable at audit time,Replace with accessible mirror or archived copy,Non-resolving source in automated check,pending

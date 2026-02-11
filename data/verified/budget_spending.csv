@@ -1,0 +1,10 @@
+fy,be_crore,actual_crore,variance_crore,status,source_ids,confidence,notes
+2016-17,45035,48015,2980,overshot,8,high,
+2017-18,51026,46000,-5026,underutilized,8,medium,
+2018-19,57600,75000,17400,overshot,8,medium,Election-cycle spike narrative in report.
+2019-20,138564,105000,-33564,underutilized,8,high,BE corrected from conflicting table entry.
+2020-21,142762,116000,-26762,underutilized,8,medium,COVID implementation lags noted.
+2021-22,123017,118147,-4870,near-target,8;9,high,
+2022-23,124000,115000,-9000,near-target,9;12,medium,
+2023-24,125036,108356,-16680,underutilized,12,medium,
+2024-25,122529,131195,8666,overshot_provisional,41,medium,Report labels this as projected/revised not final audited actual.
