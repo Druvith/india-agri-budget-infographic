@@ -1,8 +1,11 @@
 :root {
   --bg: #f5f0e6;
+  --bg-2: #efe8dc;
+  --bg-3: #efe9de;
   --ink: #111218;
   --muted: #4a4f57;
   --card: #fffdf8;
+  --card-2: #fff;
   --line: #d3cbb7;
   --accent: #9d2b1f;
   --accent-2: #1e5f74;
@@ -10,6 +13,11 @@
   --good: #1d7e4b;
   --warn: #b0611b;
   --bad: #9a2020;
+  --shadow: rgb(75 51 30 / 8%);
+  --chart-bg: color-mix(in srgb, white 92%, var(--bg));
+  --chart-grid: color-mix(in srgb, var(--line) 72%, white);
+  --tooltip-bg: #fffdf8;
+  --tooltip-border: #cfc6b5;
 }
 
 * {
@@ -23,7 +31,7 @@ body {
   background:
     radial-gradient(circle at 10% 8%, #fff8ee 0%, transparent 36%),
     radial-gradient(circle at 85% 14%, #f2e2d7 0%, transparent 30%),
-    linear-gradient(175deg, #efe8dc 0%, #f5f0e6 38%, #efe9de 100%);
+    linear-gradient(175deg, var(--bg-2) 0%, var(--bg) 38%, var(--bg-3) 100%);
   min-height: 100vh;
 }
 
@@ -111,7 +119,7 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 0.9rem 0.95rem;
-  box-shadow: 0 8px 30px rgb(80 66 40 / 8%);
+  box-shadow: 0 8px 30px var(--shadow);
 }
 
 .kpi-label {
@@ -140,7 +148,7 @@ h1 {
   border-radius: 16px;
   padding: 1.2rem 1.2rem 1rem;
   margin-bottom: 1rem;
-  box-shadow: 0 12px 36px rgb(75 51 30 / 7%);
+  box-shadow: 0 12px 36px var(--shadow);
 }
 
 .story-head {
@@ -181,7 +189,8 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.36rem 0.66rem;
-  background: #fff;
+  background: var(--card-2);
+  color: var(--ink);
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.75rem;
   cursor: pointer;
@@ -199,7 +208,7 @@ h2 {
   border: 1px solid color-mix(in srgb, var(--line) 70%, white);
   border-radius: 12px;
   overflow: hidden;
-  background: color-mix(in srgb, white 92%, var(--bg));
+  background: var(--chart-bg);
 }
 
 .findings-grid {
@@ -213,7 +222,7 @@ h2 {
   border-left: 4px solid var(--accent-2);
   border-radius: 10px;
   padding: 0.75rem 0.8rem;
-  background: #fff;
+  background: var(--card-2);
 }
 
 .finding-card p {
@@ -242,12 +251,15 @@ h2 {
 
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  border-radius: 10px;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 760px;
+  min-width: 720px;
 }
 
 th,
@@ -257,6 +269,7 @@ td {
   border-bottom: 1px solid var(--line);
   padding: 0.6rem 0.55rem;
   font-size: 0.9rem;
+  color: var(--ink);
 }
 
 th {
@@ -312,6 +325,62 @@ th {
 a {
   color: var(--accent-2);
   text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+td a {
+  display: inline-block;
+  max-width: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d;
+    --bg-2: #11141b;
+    --bg-3: #1a2029;
+    --ink: #edf2f9;
+    --muted: #aeb8c8;
+    --card: #1b2230;
+    --card-2: #1f2736;
+    --line: #324055;
+    --accent: #d35b50;
+    --accent-2: #67b5d2;
+    --accent-3: #d59643;
+    --good: #57c589;
+    --warn: #e6ae63;
+    --bad: #e48a8a;
+    --shadow: rgb(0 0 0 / 35%);
+    --chart-bg: color-mix(in srgb, #0f141d 82%, var(--card));
+    --chart-grid: #324055;
+    --tooltip-bg: #1b2433;
+    --tooltip-border: #3d4b62;
+  }
+
+  .grain {
+    opacity: 0.08;
+    mix-blend-mode: screen;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 12% 10%, rgb(53 72 96 / 35%) 0%, transparent 40%),
+      radial-gradient(circle at 88% 14%, rgb(103 181 210 / 16%) 0%, transparent 34%),
+      linear-gradient(175deg, var(--bg-2) 0%, var(--bg) 40%, var(--bg-3) 100%);
+  }
+
+  .meta-strip span,
+  .eyebrow,
+  .story-block,
+  .kpi-card,
+  .finding-card {
+    background: color-mix(in srgb, var(--card) 86%, transparent);
+  }
+
+  .mode-btn.active {
+    color: #e9f9ff;
+    background: color-mix(in srgb, var(--accent-2) 28%, var(--card));
+  }
 }
 
 @media (max-width: 960px) {
@@ -325,6 +394,10 @@ a {
 
   .chart {
     height: 360px;
+  }
+
+  table {
+    min-width: 640px;
   }
 }
 
@@ -342,6 +415,25 @@ a {
   }
 
   .chart {
-    height: 330px;
+    height: 320px;
+    border-radius: 10px;
+  }
+
+  .story-block {
+    padding: 0.95rem 0.85rem 0.85rem;
+  }
+
+  .story-block p {
+    font-size: 0.92rem;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.42rem;
+    font-size: 0.83rem;
+  }
+
+  table {
+    min-width: 560px;
   }
 }

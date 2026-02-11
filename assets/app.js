@@ -88,6 +88,44 @@ function currencyCr(v) {
   return `₹${fmtIN.format(v)} Cr`;
 }
 
+function cssVar(name, fallback) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+function getChartTheme() {
+  return {
+    background: cssVar("--chart-bg", "transparent"),
+    grid: cssVar("--chart-grid", "#d0d5df"),
+    text: cssVar("--ink", "#111218"),
+    muted: cssVar("--muted", "#4a4f57"),
+    tooltipBg: cssVar("--tooltip-bg", "#fffdf8"),
+    tooltipBorder: cssVar("--tooltip-border", "#cfc6b5"),
+    accent: cssVar("--accent", "#9d2b1f"),
+    accent2: cssVar("--accent-2", "#1e5f74"),
+    accent3: cssVar("--accent-3", "#be7a1c"),
+  };
+}
+
+function getChartLayout() {
+  const compact = window.matchMedia("(max-width: 900px)").matches;
+  const phone = window.matchMedia("(max-width: 640px)").matches;
+  return {
+    compact,
+    phone,
+    legendTop: compact ? 4 : 10,
+    legendFont: phone ? 10 : compact ? 11 : 12,
+    axisFont: phone ? 10 : 11,
+    xRotate: phone ? 44 : compact ? 34 : 30,
+    grid: {
+      left: phone ? 46 : compact ? 55 : 70,
+      right: phone ? 20 : compact ? 36 : 70,
+      top: phone ? 58 : 56,
+      bottom: phone ? 58 : 55,
+    },
+  };
+}
+
 async function loadData() {
   const files = [
     "data/verified/claim_register.csv",
@@ -134,138 +172,177 @@ function initBudgetChart(data, sourceMap) {
   const chart = echarts.init(document.getElementById("chart-budget"));
   const filtered = data.budget;
 
-  chart.setOption({
-    backgroundColor: "transparent",
-    textStyle: { fontFamily: "Manrope, sans-serif" },
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "cross" },
-      formatter: (params) => {
-        const row = filtered[params[0].dataIndex];
-        return [
-          `<strong>${row.fy}</strong>`,
-          `BE: ${currencyCr(toNumber(row.be_crore))}`,
-          `Actual: ${currencyCr(toNumber(row.actual_crore))}`,
-          `Variance: ${currencyCr(toNumber(row.variance_crore))}`,
-          `Status: ${row.status}`,
-          `Sources: ${sourceLinks(row.source_ids, sourceMap)}`,
-          `Confidence: ${row.confidence}`,
-        ].join("<br/>");
-      },
-    },
-    legend: {
-      top: 10,
-      data: ["Budget Estimate", "Actual Expenditure"],
-    },
-    grid: { left: 70, right: 30, top: 52, bottom: 55 },
-    xAxis: {
-      type: "category",
-      data: filtered.map((d) => d.fy),
-      axisLabel: { interval: 0, rotate: 30 },
-    },
-    yAxis: {
-      type: "value",
-      name: "₹ Crore",
-    },
-    series: [
-      {
-        name: "Budget Estimate",
-        type: "line",
-        smooth: true,
-        data: filtered.map((d) => toNumber(d.be_crore)),
-        lineStyle: { width: 3, color: "#9d2b1f" },
-        itemStyle: { color: "#9d2b1f" },
-      },
-      {
-        name: "Actual Expenditure",
-        type: "line",
-        smooth: true,
-        data: filtered.map((d) => toNumber(d.actual_crore)),
-        lineStyle: { width: 3, color: "#1e5f74" },
-        itemStyle: { color: "#1e5f74" },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "rgba(30, 95, 116, 0.26)" },
-            { offset: 1, color: "rgba(30, 95, 116, 0.02)" },
-          ]),
+  const render = () => {
+    const theme = getChartTheme();
+    const layout = getChartLayout();
+
+    chart.setOption({
+      backgroundColor: theme.background,
+      textStyle: { fontFamily: "Manrope, sans-serif", color: theme.text },
+      tooltip: {
+        trigger: "axis",
+        confine: true,
+        backgroundColor: theme.tooltipBg,
+        borderColor: theme.tooltipBorder,
+        textStyle: { color: theme.text, fontSize: layout.axisFont },
+        axisPointer: { type: "cross" },
+        formatter: (params) => {
+          const row = filtered[params[0].dataIndex];
+          return [
+            `<strong>${row.fy}</strong>`,
+            `BE: ${currencyCr(toNumber(row.be_crore))}`,
+            `Actual: ${currencyCr(toNumber(row.actual_crore))}`,
+            `Variance: ${currencyCr(toNumber(row.variance_crore))}`,
+            `Status: ${row.status}`,
+            `Sources: ${sourceLinks(row.source_ids, sourceMap)}`,
+            `Confidence: ${row.confidence}`,
+          ].join("<br/>");
         },
       },
-    ],
-  });
+      legend: {
+        top: layout.legendTop,
+        type: "scroll",
+        textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        data: ["Budget Estimate", "Actual Expenditure"],
+      },
+      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      xAxis: {
+        type: "category",
+        data: filtered.map((d) => d.fy),
+        axisLine: { lineStyle: { color: theme.grid } },
+        axisTick: { lineStyle: { color: theme.grid } },
+        axisLabel: { interval: 0, rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+      },
+      yAxis: {
+        type: "value",
+        name: layout.phone ? "" : "₹ Crore",
+        nameTextStyle: { color: theme.muted },
+        splitLine: { lineStyle: { color: theme.grid } },
+        axisLine: { lineStyle: { color: theme.grid } },
+        axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+      },
+      series: [
+        {
+          name: "Budget Estimate",
+          type: "line",
+          smooth: true,
+          data: filtered.map((d) => toNumber(d.be_crore)),
+          lineStyle: { width: 3, color: theme.accent },
+          itemStyle: { color: theme.accent },
+        },
+        {
+          name: "Actual Expenditure",
+          type: "line",
+          smooth: true,
+          data: filtered.map((d) => toNumber(d.actual_crore)),
+          lineStyle: { width: 3, color: theme.accent2 },
+          itemStyle: { color: theme.accent2 },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: `${theme.accent2}55` },
+              { offset: 1, color: `${theme.accent2}08` },
+            ]),
+          },
+        },
+      ],
+    });
+  };
 
-  return chart;
+  render();
+  return { chart, render };
 }
 
 function initSafetyChart(data, sourceMap) {
   const chart = echarts.init(document.getElementById("chart-safety"));
 
-  chart.setOption({
-    backgroundColor: "transparent",
-    textStyle: { fontFamily: "Manrope, sans-serif" },
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "shadow" },
-      formatter: (params) => {
-        const row = data.safety[params[0].dataIndex];
-        return [
-          `<strong>${row.fy} (${row.stage})</strong>`,
-          `MGNREGA: ${currencyCr(toNumber(row.mgnrega_crore))}`,
-          `VB-G RAM G: ${currencyCr(toNumber(row.vbgramg_crore))}`,
-          `Total: ${currencyCr(toNumber(row.total_crore))}`,
-          `Guarantee Days: ${row.days_guarantee}`,
-          `Sources: ${sourceLinks(row.source_ids, sourceMap)}`,
-        ].join("<br/>");
-      },
-    },
-    legend: {
-      top: 10,
-      data: ["MGNREGA", "VB-G RAM G", "Guarantee Days"],
-    },
-    grid: { left: 70, right: 70, top: 55, bottom: 55 },
-    xAxis: {
-      type: "category",
-      data: data.safety.map((d) => d.fy),
-      axisLabel: { rotate: 25 },
-    },
-    yAxis: [
-      {
-        type: "value",
-        name: "₹ Crore",
-      },
-      {
-        type: "value",
-        name: "Days",
-        min: 90,
-        max: 130,
-      },
-    ],
-    series: [
-      {
-        name: "MGNREGA",
-        type: "bar",
-        stack: "funds",
-        data: data.safety.map((d) => toNumber(d.mgnrega_crore)),
-        itemStyle: { color: "#be7a1c" },
-      },
-      {
-        name: "VB-G RAM G",
-        type: "bar",
-        stack: "funds",
-        data: data.safety.map((d) => toNumber(d.vbgramg_crore)),
-        itemStyle: { color: "#9d2b1f" },
-      },
-      {
-        name: "Guarantee Days",
-        type: "line",
-        yAxisIndex: 1,
-        data: data.safety.map((d) => toNumber(d.days_guarantee)),
-        lineStyle: { width: 2, color: "#1e5f74" },
-        itemStyle: { color: "#1e5f74" },
-      },
-    ],
-  });
+  const render = () => {
+    const theme = getChartTheme();
+    const layout = getChartLayout();
 
-  return chart;
+    chart.setOption({
+      backgroundColor: theme.background,
+      textStyle: { fontFamily: "Manrope, sans-serif", color: theme.text },
+      tooltip: {
+        trigger: "axis",
+        confine: true,
+        backgroundColor: theme.tooltipBg,
+        borderColor: theme.tooltipBorder,
+        textStyle: { color: theme.text, fontSize: layout.axisFont },
+        axisPointer: { type: "shadow" },
+        formatter: (params) => {
+          const row = data.safety[params[0].dataIndex];
+          return [
+            `<strong>${row.fy} (${row.stage})</strong>`,
+            `MGNREGA: ${currencyCr(toNumber(row.mgnrega_crore))}`,
+            `VB-G RAM G: ${currencyCr(toNumber(row.vbgramg_crore))}`,
+            `Total: ${currencyCr(toNumber(row.total_crore))}`,
+            `Guarantee Days: ${row.days_guarantee}`,
+            `Sources: ${sourceLinks(row.source_ids, sourceMap)}`,
+          ].join("<br/>");
+        },
+      },
+      legend: {
+        top: layout.legendTop,
+        type: "scroll",
+        textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        data: ["MGNREGA", "VB-G RAM G", "Guarantee Days"],
+      },
+      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      xAxis: {
+        type: "category",
+        data: data.safety.map((d) => d.fy),
+        axisLine: { lineStyle: { color: theme.grid } },
+        axisTick: { lineStyle: { color: theme.grid } },
+        axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+      },
+      yAxis: [
+        {
+          type: "value",
+          name: layout.phone ? "" : "₹ Crore",
+          nameTextStyle: { color: theme.muted },
+          splitLine: { lineStyle: { color: theme.grid } },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+        },
+        {
+          type: "value",
+          name: layout.phone ? "" : "Days",
+          min: 90,
+          max: 130,
+          splitLine: { show: false },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+        },
+      ],
+      series: [
+        {
+          name: "MGNREGA",
+          type: "bar",
+          stack: "funds",
+          data: data.safety.map((d) => toNumber(d.mgnrega_crore)),
+          itemStyle: { color: theme.accent3 },
+        },
+        {
+          name: "VB-G RAM G",
+          type: "bar",
+          stack: "funds",
+          data: data.safety.map((d) => toNumber(d.vbgramg_crore)),
+          itemStyle: { color: theme.accent },
+        },
+        {
+          name: "Guarantee Days",
+          type: "line",
+          yAxisIndex: 1,
+          data: data.safety.map((d) => toNumber(d.days_guarantee)),
+          lineStyle: { width: 2, color: theme.accent2 },
+          itemStyle: { color: theme.accent2 },
+        },
+      ],
+    });
+  };
+
+  render();
+  return { chart, render };
 }
 
 function initCreditChart(data, sourceMap) {
@@ -273,10 +350,16 @@ function initCreditChart(data, sourceMap) {
   const buttons = document.querySelectorAll(".mode-btn");
 
   const render = (mode) => {
+    const theme = getChartTheme();
+    const layout = getChartLayout();
     buttons.forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === mode));
 
     const commonTooltip = {
       trigger: "axis",
+      confine: true,
+      backgroundColor: theme.tooltipBg,
+      borderColor: theme.tooltipBorder,
+      textStyle: { color: theme.text, fontSize: layout.axisFont },
       axisPointer: { type: "cross" },
       formatter: (params) => {
         const row = data.credit[params[0].dataIndex];
@@ -295,13 +378,39 @@ function initCreditChart(data, sourceMap) {
 
     if (mode === "absolute") {
       chart.setOption({
+        backgroundColor: theme.background,
+        textStyle: { fontFamily: "Manrope, sans-serif", color: theme.text },
         tooltip: commonTooltip,
-        legend: { top: 10, data: ["Credit", "Foodgrain"] },
-        grid: { left: 70, right: 70, top: 55, bottom: 55 },
-        xAxis: { type: "category", data: data.credit.map((d) => d.year) },
+        legend: {
+          top: layout.legendTop,
+          type: "scroll",
+          textStyle: { color: theme.muted, fontSize: layout.legendFont },
+          data: ["Credit", "Foodgrain"],
+        },
+        grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+        xAxis: {
+          type: "category",
+          data: data.credit.map((d) => d.year),
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisTick: { lineStyle: { color: theme.grid } },
+          axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+        },
         yAxis: [
-          { type: "value", name: "Credit (₹ lakh Cr)" },
-          { type: "value", name: "Foodgrain (MT)" },
+          {
+            type: "value",
+            name: layout.phone ? "" : "Credit (₹ lakh Cr)",
+            nameTextStyle: { color: theme.muted },
+            splitLine: { lineStyle: { color: theme.grid } },
+            axisLine: { lineStyle: { color: theme.grid } },
+            axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+          },
+          {
+            type: "value",
+            name: layout.phone ? "" : "Foodgrain (MT)",
+            splitLine: { show: false },
+            axisLine: { lineStyle: { color: theme.grid } },
+            axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+          },
         ],
         series: [
           {
@@ -309,15 +418,15 @@ function initCreditChart(data, sourceMap) {
             type: "line",
             smooth: true,
             data: data.credit.map((d) => toNumber(d.credit_lakh_crore)),
-            lineStyle: { width: 3, color: "#9d2b1f" },
-            itemStyle: { color: "#9d2b1f" },
+            lineStyle: { width: 3, color: theme.accent },
+            itemStyle: { color: theme.accent },
           },
           {
             name: "Foodgrain",
             type: "bar",
             yAxisIndex: 1,
             data: data.credit.map((d) => toNumber(d.foodgrain_mt)),
-            itemStyle: { color: "#1e5f74" },
+            itemStyle: { color: theme.accent2 },
           },
         ],
       });
@@ -325,20 +434,46 @@ function initCreditChart(data, sourceMap) {
     }
 
     chart.setOption({
+      backgroundColor: theme.background,
+      textStyle: { fontFamily: "Manrope, sans-serif", color: theme.text },
       tooltip: commonTooltip,
-      legend: { top: 10, data: ["Credit per MT", "Foodgrain"] },
-      grid: { left: 70, right: 70, top: 55, bottom: 55 },
-      xAxis: { type: "category", data: data.credit.map((d) => d.year) },
+      legend: {
+        top: layout.legendTop,
+        type: "scroll",
+        textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        data: ["Credit per MT", "Foodgrain"],
+      },
+      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      xAxis: {
+        type: "category",
+        data: data.credit.map((d) => d.year),
+        axisLine: { lineStyle: { color: theme.grid } },
+        axisTick: { lineStyle: { color: theme.grid } },
+        axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+      },
       yAxis: [
-        { type: "value", name: "Credit/MT (₹ lakh)" },
-        { type: "value", name: "Foodgrain (MT)" },
+        {
+          type: "value",
+          name: layout.phone ? "" : "Credit/MT (₹ lakh)",
+          nameTextStyle: { color: theme.muted },
+          splitLine: { lineStyle: { color: theme.grid } },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+        },
+        {
+          type: "value",
+          name: layout.phone ? "" : "Foodgrain (MT)",
+          splitLine: { show: false },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+        },
       ],
       series: [
         {
           name: "Credit per MT",
           type: "bar",
           data: data.credit.map((d) => toNumber(d.credit_per_mt_lakh_rs)),
-          itemStyle: { color: "#be7a1c" },
+          itemStyle: { color: theme.accent3 },
         },
         {
           name: "Foodgrain",
@@ -346,77 +481,106 @@ function initCreditChart(data, sourceMap) {
           yAxisIndex: 1,
           smooth: true,
           data: data.credit.map((d) => toNumber(d.foodgrain_mt)),
-          lineStyle: { width: 3, color: "#1e5f74" },
-          itemStyle: { color: "#1e5f74" },
+          lineStyle: { width: 3, color: theme.accent2 },
+          itemStyle: { color: theme.accent2 },
         },
       ],
     });
   };
 
   buttons.forEach((btn) => btn.addEventListener("click", () => render(btn.dataset.mode)));
-  render("absolute");
+  const activeMode = () => document.querySelector(".mode-btn.active")?.dataset.mode || "absolute";
+  render(activeMode());
 
-  return chart;
+  return { chart, render: () => render(activeMode()) };
 }
 
 function initProductionChart(data, sourceMap) {
   const chart = echarts.init(document.getElementById("chart-production"));
 
-  chart.setOption({
-    backgroundColor: "transparent",
-    textStyle: { fontFamily: "Manrope, sans-serif" },
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "shadow" },
-      formatter: (params) => {
-        const row = data.production[params[0].dataIndex];
-        return [
-          `<strong>${row.year}</strong>`,
-          `Foodgrain: ${fmtIN.format(toNumber(row.foodgrain_mt))} MT`,
-          `Horticulture: ${fmtIN.format(toNumber(row.horticulture_mt))} MT`,
-          `Agri GVA growth: ${row.agri_gva_growth_pct}%`,
-          `Sources: ${sourceLinks(row.source_ids, sourceMap)}`,
-        ].join("<br/>");
-      },
-    },
-    legend: { top: 10, data: ["Foodgrain", "Horticulture", "Agri GVA Growth"] },
-    grid: { left: 70, right: 70, top: 55, bottom: 55 },
-    xAxis: { type: "category", data: data.production.map((d) => d.year) },
-    yAxis: [
-      {
-        type: "value",
-        name: "Production (MT)",
-      },
-      {
-        type: "value",
-        name: "GVA Growth %",
-      },
-    ],
-    series: [
-      {
-        name: "Foodgrain",
-        type: "bar",
-        data: data.production.map((d) => toNumber(d.foodgrain_mt)),
-        itemStyle: { color: "#9d2b1f" },
-      },
-      {
-        name: "Horticulture",
-        type: "bar",
-        data: data.production.map((d) => toNumber(d.horticulture_mt)),
-        itemStyle: { color: "#be7a1c" },
-      },
-      {
-        name: "Agri GVA Growth",
-        type: "line",
-        yAxisIndex: 1,
-        data: data.production.map((d) => toNumber(d.agri_gva_growth_pct)),
-        lineStyle: { width: 3, color: "#1e5f74" },
-        itemStyle: { color: "#1e5f74" },
-      },
-    ],
-  });
+  const render = () => {
+    const theme = getChartTheme();
+    const layout = getChartLayout();
 
-  return chart;
+    chart.setOption({
+      backgroundColor: theme.background,
+      textStyle: { fontFamily: "Manrope, sans-serif", color: theme.text },
+      tooltip: {
+        trigger: "axis",
+        confine: true,
+        backgroundColor: theme.tooltipBg,
+        borderColor: theme.tooltipBorder,
+        textStyle: { color: theme.text, fontSize: layout.axisFont },
+        axisPointer: { type: "shadow" },
+        formatter: (params) => {
+          const row = data.production[params[0].dataIndex];
+          return [
+            `<strong>${row.year}</strong>`,
+            `Foodgrain: ${fmtIN.format(toNumber(row.foodgrain_mt))} MT`,
+            `Horticulture: ${fmtIN.format(toNumber(row.horticulture_mt))} MT`,
+            `Agri GVA growth: ${row.agri_gva_growth_pct}%`,
+            `Sources: ${sourceLinks(row.source_ids, sourceMap)}`,
+          ].join("<br/>");
+        },
+      },
+      legend: {
+        top: layout.legendTop,
+        type: "scroll",
+        textStyle: { color: theme.muted, fontSize: layout.legendFont },
+        data: ["Foodgrain", "Horticulture", "Agri GVA Growth"],
+      },
+      grid: { left: layout.grid.left, right: layout.grid.right, top: layout.grid.top, bottom: layout.grid.bottom },
+      xAxis: {
+        type: "category",
+        data: data.production.map((d) => d.year),
+        axisLine: { lineStyle: { color: theme.grid } },
+        axisTick: { lineStyle: { color: theme.grid } },
+        axisLabel: { rotate: layout.xRotate, color: theme.muted, fontSize: layout.axisFont },
+      },
+      yAxis: [
+        {
+          type: "value",
+          name: layout.phone ? "" : "Production (MT)",
+          nameTextStyle: { color: theme.muted },
+          splitLine: { lineStyle: { color: theme.grid } },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+        },
+        {
+          type: "value",
+          name: layout.phone ? "" : "GVA Growth %",
+          splitLine: { show: false },
+          axisLine: { lineStyle: { color: theme.grid } },
+          axisLabel: { color: theme.muted, fontSize: layout.axisFont },
+        },
+      ],
+      series: [
+        {
+          name: "Foodgrain",
+          type: "bar",
+          data: data.production.map((d) => toNumber(d.foodgrain_mt)),
+          itemStyle: { color: theme.accent },
+        },
+        {
+          name: "Horticulture",
+          type: "bar",
+          data: data.production.map((d) => toNumber(d.horticulture_mt)),
+          itemStyle: { color: theme.accent3 },
+        },
+        {
+          name: "Agri GVA Growth",
+          type: "line",
+          yAxisIndex: 1,
+          data: data.production.map((d) => toNumber(d.agri_gva_growth_pct)),
+          lineStyle: { width: 3, color: theme.accent2 },
+          itemStyle: { color: theme.accent2 },
+        },
+      ],
+    });
+  };
+
+  render();
+  return { chart, render };
 }
 
 function initFindings(data) {
@@ -467,14 +631,22 @@ async function boot() {
     initFindings(data);
     initSourcesTable(data);
 
-    const charts = [
+    const chartViews = [
       initBudgetChart(data, sourceMap),
       initSafetyChart(data, sourceMap),
       initCreditChart(data, sourceMap),
       initProductionChart(data, sourceMap),
     ];
 
-    window.addEventListener("resize", () => charts.forEach((chart) => chart.resize()));
+    const rerenderCharts = () => {
+      chartViews.forEach((view) => {
+        view.render();
+        view.chart.resize();
+      });
+    };
+
+    window.addEventListener("resize", rerenderCharts);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerenderCharts);
   } catch (error) {
     console.error(error);
     document.body.insertAdjacentHTML(
